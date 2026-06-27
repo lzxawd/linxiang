@@ -1,0 +1,1100 @@
+{
+  "info": {
+    "name": "邻享 - 社区闲置资源共享平台",
+    "description": "基于微信小程序的社区闲置资源共享平台 - Spring Boot REST API\n\n## 使用说明\n\n### 基础配置\n- **Base URL**: `http://localhost:8080`\n- **Content-Type**: `application/json`\n\n### 认证方式\n1. 先调用「用户注册」或「用户登录」接口获取 Token\n2. 在所有需要认证的接口的 **Headers** 中设置：\n\n| Key | Value |\n|-----|-------|\n| Authorization | Bearer {token} |\n\n### 预设测试数据\n- 管理员账号: `admin` / `123456`\n- 普通用户: `zhangwei` / `123456`\n- 所有预设用户密码统一为 `123456`\n\n### 变量说明\n- `base_url`: `http://localhost:8080`\n- `token`: 登录后自动获取\n- `admin_token`: 管理员登录后自动获取",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. 用户模块",
+      "description": "用户注册、登录、个人信息管理",
+      "item": [
+        {
+          "name": "1.1 用户注册",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testuser\",\n  \"password\": \"123456\",\n  \"nickname\": \"测试用户\",\n  \"phone\": \"13800000999\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "register"]
+            },
+            "description": "用户注册接口\n\n**请求参数**:\n- `username`: 登录账号（唯一）\n- `password`: 密码\n- `nickname`: 昵称\n- `phone`: 手机号\n\n**成功响应示例**:\n```json\n{\n  \"code\": 200,\n  \"message\": \"操作成功\",\n  \"data\": {\n    \"token\": \"eyJhbGciOiJIUzI1...\",\n    \"user\": {\n      \"id\": 21,\n      \"username\": \"testuser\",\n      \"nickname\": \"测试用户\",\n      \"phone\": \"13800000999\",\n      \"creditScore\": 100,\n      \"role\": 0,\n      \"status\": 0\n    }\n  }\n}\n```"
+          }
+        },
+        {
+          "name": "1.2 用户登录",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 200 && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('token', jsonData.data.token);",
+                  "    pm.environment.set('token', jsonData.data.token);",
+                  "    console.log('Token已获取:', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"zhangwei\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "login"]
+            },
+            "description": "用户登录接口，登录成功后自动将Token保存到变量`token`中。\n\n**请求参数**:\n- `username`: 用户名\n- `password`: 密码\n\n**预设测试账号**:\n| 用户名 | 密码 | 角色 |\n|--------|------|------|\n| admin | 123456 | 管理员 |\n| zhangwei | 123456 | 普通用户 |\n| liming | 123456 | 普通用户 |\n| wangfang | 123456 | 普通用户 |\n| ... | 123456 | 共20个用户 |\n\n**响应说明**: 返回的 `data.token` 为JWT令牌，后续请求需在Header中添加 `Authorization: Bearer {token}`"
+          }
+        },
+        {
+          "name": "1.3 管理员登录",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.code === 200 && jsonData.data.token) {",
+                  "    pm.collectionVariables.set('admin_token', jsonData.data.token);",
+                  "    pm.environment.set('admin_token', jsonData.data.token);",
+                  "    console.log('管理员Token已获取:', jsonData.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "login"]
+            },
+            "description": "管理员登录，登录成功后自动将Token保存到变量`admin_token`中。\n\n管理员账号: `admin` / `123456`"
+          }
+        },
+        {
+          "name": "1.4 获取个人信息",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/info",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "info"]
+            },
+            "description": "获取当前登录用户的个人信息\n\n**需要认证**: 是\n**角色**: 普通用户/管理员\n\n**成功响应示例**:\n```json\n{\n  \"code\": 200,\n  \"message\": \"操作成功\",\n  \"data\": {\n    \"id\": 2,\n    \"username\": \"zhangwei\",\n    \"nickname\": \"张伟\",\n    \"avatar\": null,\n    \"phone\": \"13800000002\",\n    \"creditScore\": 100,\n    \"role\": 0,\n    \"status\": 0,\n    \"createTime\": \"2026-06-09T00:00:00\"\n  }\n}\n```"
+          }
+        },
+        {
+          "name": "1.5 修改个人信息",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"新昵称\",\n  \"avatar\": \"https://example.com/avatar.jpg\",\n  \"phone\": \"13800000002\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/info",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "info"]
+            },
+            "description": "修改当前用户的个人信息\n\n**需要认证**: 是\n\n**请求参数**:\n- `nickname`: 新昵称\n- `avatar`: 头像URL\n- `phone`: 手机号"
+          }
+        },
+        {
+          "name": "1.6 修改密码",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldPassword\": \"123456\",\n  \"newPassword\": \"654321\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/user/password",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "password"]
+            },
+            "description": "修改当前用户的密码\n\n**需要认证**: 是\n\n**请求参数**:\n- `oldPassword`: 旧密码\n- `newPassword`: 新密码"
+          }
+        },
+        {
+          "name": "1.7 信用积分记录",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user/credit",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user", "credit"]
+            },
+            "description": "获取当前用户的信用积分变动记录\n\n**需要认证**: 是\n\n**信用积分规则**:\n- 初始积分: 100\n- 按时归还: +5分\n- 获得好评: +2分\n- 超期归还: -10分"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. 物品模块",
+      "description": "物品浏览、搜索、发布、管理",
+      "item": [
+        {
+          "name": "2.1 首页推荐",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/item/home",
+              "host": ["{{base_url}}"],
+              "path": ["api", "item", "home"]
+            },
+            "description": "获取首页推荐物品列表（最新发布的20件可借用物品）\n\n**需要认证**: 否\n\n**响应说明**: 返回物品列表，供首页展示"
+          }
+        },
+        {
+          "name": "2.2 物品列表（按分类）",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/item/list?page=1&size=10&categoryId=1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "item", "list"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" },
+                { "key": "categoryId", "value": "1" }
+              ]
+            },
+            "description": "按分类查询物品列表\n\n**需要认证**: 否\n\n**分类ID说明**:\n| ID | 分类名称 |\n|----|---------|\n| 1 | 工具设备 |\n| 2 | 电子产品 |\n| 3 | 运动器材 |\n| 4 | 露营装备 |\n| 5 | 生活用品 |\n\n**查询参数**:\n- `page`: 页码（默认1）\n- `size`: 每页条数（默认10）\n- `categoryId`: 分类ID（可选，不传则返回所有）"
+          }
+        },
+        {
+          "name": "2.3 搜索物品",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/item/search?page=1&size=10&keyword=电钻",
+              "host": ["{{base_url}}"],
+              "path": ["api", "item", "search"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" },
+                { "key": "keyword", "value": "电钻" }
+              ]
+            },
+            "description": "根据关键字搜索物品\n\n**需要认证**: 否\n\n**查询参数**:\n- `page`: 页码\n- `size`: 每页条数\n- `keyword`: 搜索关键字（按物品名称匹配）"
+          }
+        },
+        {
+          "name": "2.4 物品详情",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/item/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "item", "1"]
+            },
+            "description": "查看物品详情\n\n**需要认证**: 否\n\n**路径参数**:\n- `id`: 物品ID\n\n**物品状态说明**:\n| 状态值 | 说明 |\n|--------|------|\n| 0 | 待审核 |\n| 1 | 可借用 |\n| 2 | 借用中 |\n| 3 | 已下架 |"
+          }
+        },
+        {
+          "name": "2.5 上传图片",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "",
+                  "description": "选择要上传的图片文件"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/item/upload",
+              "host": ["{{base_url}}"],
+              "path": ["api", "item", "upload"]
+            },
+            "description": "上传物品图片\n\n**需要认证**: 是\n\n**请求方式**: `multipart/form-data`\n- `file`: 图片文件（支持jpg、png等格式，最大10MB）\n\n**响应示例**:\n```json\n{\n  \"code\": 200,\n  \"message\": \"操作成功\",\n  \"data\": \"/uploads/2026/06/abc123.jpg\"\n}\n```\n返回的图片URL用于后续发布物品时填写`imageUrl`字段"
+          }
+        },
+        {
+          "name": "2.6 发布物品",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"测试物品-电钻\",\n  \"categoryId\": 1,\n  \"description\": \"这是一个测试物品的描述信息\",\n  \"imageUrl\": \"/uploads/test.jpg\",\n  \"deposit\": 50.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/item",
+              "host": ["{{base_url}}"],
+              "path": ["api", "item"]
+            },
+            "description": "发布新物品\n\n**需要认证**: 是\n**角色**: 普通用户\n\n**请求参数**:\n- `title`: 物品名称\n- `categoryId`: 分类ID（1-5）\n- `description`: 物品描述\n- `imageUrl`: 图片URL（通过上传接口获取）\n- `deposit`: 押金金额"
+          }
+        },
+        {
+          "name": "2.7 我的发布",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/item/my-publish?page=1&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "item", "my-publish"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            },
+            "description": "查看当前用户发布的物品列表\n\n**需要认证**: 是\n**角色**: 普通用户"
+          }
+        },
+        {
+          "name": "2.8 修改物品",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"修改后的物品名称\",\n  \"categoryId\": 2,\n  \"description\": \"修改后的描述信息\",\n  \"imageUrl\": \"/uploads/new.jpg\",\n  \"deposit\": 80.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/item/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "item", "1"]
+            },
+            "description": "修改已发布的物品信息（只能修改自己发布的物品）\n\n**需要认证**: 是\n\n**路径参数**:\n- `id`: 物品ID"
+          }
+        },
+        {
+          "name": "2.9 下架物品",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/item/1/off",
+              "host": ["{{base_url}}"],
+              "path": ["api", "item", "1", "off"]
+            },
+            "description": "下架自己发布的物品（仅能下架自己发布的物品）\n\n**需要认证**: 是\n\n**路径参数**:\n- `id`: 物品ID\n\n**注意**: 下架后物品状态变为3（已下架）"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. 借用订单模块",
+      "description": "借用申请、审核、归还",
+      "item": [
+        {
+          "name": "3.1 申请借用",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemId\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/order/apply",
+              "host": ["{{base_url}}"],
+              "path": ["api", "order", "apply"]
+            },
+            "description": "提交借用申请\n\n**需要认证**: 是\n**角色**: 普通用户\n\n**请求参数**:\n- `itemId`: 想要借用的物品ID\n\n**注意**: 不能申请借用自己发布的物品"
+          }
+        },
+        {
+          "name": "3.2 我的借用记录",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/order/my?page=1&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "order", "my"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            },
+            "description": "查看当前用户作为借用人的订单列表\n\n**需要认证**: 是\n\n**订单状态说明**:\n| 状态值 | 说明 |\n|--------|------|\n| 0 | 申请中 |\n| 1 | 已同意 |\n| 2 | 借用中 |\n| 3 | 已归还 |\n| 4 | 已取消 |"
+          }
+        },
+        {
+          "name": "3.3 我的物品被借用记录",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/order/my-publish?page=1&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "order", "my-publish"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            },
+            "description": "查看当前用户发布的物品被他人申请的订单列表\n\n**需要认证**: 是\n**角色**: 普通用户"
+          }
+        },
+        {
+          "name": "3.4 同意借用",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/order/6/agree",
+              "host": ["{{base_url}}"],
+              "path": ["api", "order", "6", "agree"]
+            },
+            "description": "同意他人的借用申请（仅物品发布者可操作）\n\n**需要认证**: 是\n**角色**: 物品发布者\n\n**路径参数**:\n- `id`: 订单ID（订单6-10的状态为已同意，可作为参考）\n\n**状态变更**: 订单状态从0（申请中）→ 1（已同意）"
+          }
+        },
+        {
+          "name": "3.5 拒绝借用",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/order/1/reject",
+              "host": ["{{base_url}}"],
+              "path": ["api", "order", "1", "reject"]
+            },
+            "description": "拒绝他人的借用申请（仅物品发布者可操作）\n\n**需要认证**: 是\n**角色**: 物品发布者\n\n**路径参数**:\n- `id`: 订单ID\n\n**状态变更**: 订单状态从0（申请中）→ 4（已取消）"
+          }
+        },
+        {
+          "name": "3.6 确认归还",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/order/11/return",
+              "host": ["{{base_url}}"],
+              "path": ["api", "order", "11", "return"]
+            },
+            "description": "确认物品已归还（仅物品发布者可操作）\n\n**需要认证**: 是\n**角色**: 物品发布者\n\n**路径参数**:\n- `id`: 订单ID（订单11-15的状态为借用中，适合测试归还）\n\n**状态变更**: 订单状态从2（借用中）→ 3（已归还）\n\n**信用分影响**: 归还后会根据是否按时更新信用积分"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. 收藏模块",
+      "description": "物品收藏与取消收藏",
+      "item": [
+        {
+          "name": "4.1 收藏物品",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/favorite/3",
+              "host": ["{{base_url}}"],
+              "path": ["api", "favorite", "3"]
+            },
+            "description": "收藏指定物品\n\n**需要认证**: 是\n\n**路径参数**:\n- `itemId`: 物品ID"
+          }
+        },
+        {
+          "name": "4.2 取消收藏",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/favorite/3",
+              "host": ["{{base_url}}"],
+              "path": ["api", "favorite", "3"]
+            },
+            "description": "取消对指定物品的收藏\n\n**需要认证**: 是\n\n**路径参数**:\n- `itemId`: 物品ID"
+          }
+        },
+        {
+          "name": "4.3 收藏列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/favorite",
+              "host": ["{{base_url}}"],
+              "path": ["api", "favorite"]
+            },
+            "description": "获取当前用户的收藏列表\n\n**需要认证**: 是"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. 评价模块",
+      "description": "发布评价和查看评价",
+      "item": [
+        {
+          "name": "5.1 发布评价",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": 16,\n  \"score\": 5,\n  \"content\": \"非常好用，感谢分享！\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/comment",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comment"]
+            },
+            "description": "对已完成的借用订单发布评价\n\n**需要认证**: 是\n\n**请求参数**:\n- `orderId`: 已归还的订单ID（订单16-30为已归还/已取消状态）\n- `score`: 评分（1-5分）\n- `content`: 评价内容\n\n**注意**: 需为已归还的订单才能评价"
+          }
+        },
+        {
+          "name": "5.2 查看物品评价",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/comment/item/5",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comment", "item", "5"]
+            },
+            "description": "查看指定物品的所有评价\n\n**需要认证**: 否\n\n**路径参数**:\n- `itemId`: 物品ID\n\n**注意**: 评价关联的是订单，通过订单关联到物品"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. 消息通知模块",
+      "description": "消息查看与管理",
+      "item": [
+        {
+          "name": "6.1 消息列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/message?page=1&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "message"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            },
+            "description": "获取当前用户的消息列表（按时间倒序）\n\n**需要认证**: 是\n\n**消息类型**:\n| type | 说明 |\n|------|------|\n| 0 | 借用申请 |\n| 1 | 申请结果 |\n| 2 | 归还提醒 |\n| 3 | 系统通知 |"
+          }
+        },
+        {
+          "name": "6.2 标记消息已读",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/message/2/read",
+              "host": ["{{base_url}}"],
+              "path": ["api", "message", "2", "read"]
+            },
+            "description": "将指定消息标记为已读\n\n**需要认证**: 是\n\n**路径参数**:\n- `id`: 消息ID"
+          }
+        },
+        {
+          "name": "6.3 全部标记已读",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/message/read-all",
+              "host": ["{{base_url}}"],
+              "path": ["api", "message", "read-all"]
+            },
+            "description": "将当前用户的所有未读消息全部标记为已读\n\n**需要认证**: 是"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. 管理员-用户管理",
+      "description": "管理员对用户的查询和管理",
+      "item": [
+        {
+          "name": "7.1 用户列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/user?page=1&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "user"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            },
+            "description": "获取用户列表（按创建时间倒序）\n\n**需要认证**: 是\n**角色**: 管理员"
+          }
+        },
+        {
+          "name": "7.2 更新用户状态",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/user/2/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "user", "2", "status"]
+            },
+            "description": "禁用或启用指定用户\n\n**需要认证**: 是\n**角色**: 管理员\n\n**请求参数**:\n- `status`: 0-正常，1-禁用\n\n**路径参数**:\n- `id`: 用户ID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. 管理员-物品管理",
+      "description": "管理员对物品的审核和管理",
+      "item": [
+        {
+          "name": "8.1 物品管理列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/item?page=1&size=10&status=0",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "item"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" },
+                { "key": "status", "value": "0" }
+              ]
+            },
+            "description": "获取物品管理列表，可按状态筛选\n\n**需要认证**: 是\n**角色**: 管理员\n\n**查询参数**:\n- `status`: 物品状态筛选（可选：0-待审核，1-可借用，2-借用中，3-已下架）"
+          }
+        },
+        {
+          "name": "8.2 审核物品",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/item/1/audit",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "item", "1", "audit"]
+            },
+            "description": "审核待审核的物品\n\n**需要认证**: 是\n**角色**: 管理员\n\n**路径参数**:\n- `id`: 物品ID（物品1、13、25、37、49的状态为待审核）\n\n**请求参数**:\n- `status`: 1-审核通过（可借用），3-审核不通过（下架）"
+          }
+        },
+        {
+          "name": "8.3 下架物品（管理员）",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/item/2/off",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "item", "2", "off"]
+            },
+            "description": "管理员下架指定物品\n\n**需要认证**: 是\n**角色**: 管理员\n\n**路径参数**:\n- `id`: 物品ID\n\n**状态变更**: 物品状态变为3（已下架）"
+          }
+        },
+        {
+          "name": "8.4 分类列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/category",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "category"]
+            },
+            "description": "获取所有物品分类列表\n\n**需要认证**: 是\n**角色**: 管理员"
+          }
+        },
+        {
+          "name": "8.5 添加分类",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryName\": \"图书音像\",\n  \"sort\": 6\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/category",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "category"]
+            },
+            "description": "添加新的物品分类\n\n**需要认证**: 是\n**角色**: 管理员\n\n**请求参数**:\n- `categoryName`: 分类名称\n- `sort`: 排序序号"
+          }
+        },
+        {
+          "name": "8.6 修改分类",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryName\": \"工具设备(家用)\",\n  \"sort\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/category/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "category", "1"]
+            },
+            "description": "修改指定分类的信息\n\n**需要认证**: 是\n**角色**: 管理员\n\n**路径参数**:\n- `id`: 分类ID"
+          }
+        },
+        {
+          "name": "8.7 删除分类",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/category/6",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "category", "6"]
+            },
+            "description": "删除指定分类（新增的测试分类可以删除，预设分类关联了物品可能无法删除）\n\n**需要认证**: 是\n**角色**: 管理员\n\n**路径参数**:\n- `id`: 分类ID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. 管理员-订单管理",
+      "description": "管理员对借用订单的管理",
+      "item": [
+        {
+          "name": "9.1 订单管理列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/order?page=1&size=10&status=0",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "order"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" },
+                { "key": "status", "value": "0" }
+              ]
+            },
+            "description": "获取借用订单列表，可按状态筛选\n\n**需要认证**: 是\n**角色**: 管理员\n\n**查询参数**:\n- `status`: 订单状态筛选（0-申请中，1-已同意，2-借用中，3-已归还，4-已取消）"
+          }
+        },
+        {
+          "name": "9.2 更新订单状态",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": 4\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/order/1/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "order", "1", "status"]
+            },
+            "description": "管理员直接更新指定订单的状态\n\n**需要认证**: 是\n**角色**: 管理员\n\n**路径参数**:\n- `id`: 订单ID\n\n**请求参数**:\n- `status`: 目标状态值（0-申请中，1-已同意，2-借用中，3-已归还，4-已取消）"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. 管理员-评论管理",
+      "description": "评论查看和删除",
+      "item": [
+        {
+          "name": "10.1 评论列表",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/comment?page=1&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "comment"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            },
+            "description": "获取所有评论列表（按评论时间倒序）\n\n**需要认证**: 是\n**角色**: 管理员"
+          }
+        },
+        {
+          "name": "10.2 删除评论",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/comment/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "comment", "1"]
+            },
+            "description": "管理员删除指定评论\n\n**需要认证**: 是\n**角色**: 管理员\n\n**路径参数**:\n- `id`: 评论ID"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. 管理员-消息管理",
+      "description": "消息记录查看和系统通知发送",
+      "item": [
+        {
+          "name": "11.1 消息记录",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/message?page=1&size=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "message"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "size", "value": "10" }
+              ]
+            },
+            "description": "获取全平台消息记录（按发送时间倒序）\n\n**需要认证**: 是\n**角色**: 管理员"
+          }
+        },
+        {
+          "name": "11.2 发送系统通知",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"系统维护通知\",\n  \"content\": \"平台将于今晚23:00-24:00进行系统维护，届时可能无法正常使用，敬请谅解。\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/admin/message",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "message"]
+            },
+            "description": "向所有用户发送系统通知\n\n**需要认证**: 是\n**角色**: 管理员\n\n**请求参数**:\n- `title`: 通知标题\n- `content`: 通知内容"
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. 管理员-数据统计",
+      "description": "数据统计总览",
+      "item": [
+        {
+          "name": "12.1 数据统计总览",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{admin_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/admin/stat/overview",
+              "host": ["{{base_url}}"],
+              "path": ["api", "admin", "stat", "overview"]
+            },
+            "description": "获取数据统计总览信息\n\n**需要认证**: 是\n**角色**: 管理员\n\n**返回数据**:\n- `userCount`: 用户总数\n- `categoryStats`: 物品分类占比（每类物品数量）\n- `orderStats`: 各状态订单数量\n- `creditRank`: 信用积分排行Top20"
+          }
+        }
+      ]
+    }
+  ]
+}

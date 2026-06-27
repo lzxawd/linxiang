@@ -1,0 +1,109 @@
+/* ========================================
+ * 邻享 - 毛玻璃设计主题变量
+ * 对齐 UI 原型设计风格
+ * ======================================== */
+
+/* 主题色 */
+$primary: #4a90d9;
+$primary-light: #6ba3e0;
+$primary-soft: #e8f1fb;
+$primary-dark: #3a7bc8;
+$accent: #f0976c;
+$accent-soft: #fef0ea;
+$success: #5cb89d;
+$success-soft: #edf7f4;
+$warning: #f0b86c;
+$warning-soft: #fef8ef;
+$red-soft: #fce8e6;
+$red-text: #d94a3d;
+$purple-light: rgba(139, 120, 230, 0.12);
+$purple-text: #6d5dd0;
+
+/* 文字色 */
+$text-primary: #1c1c1e;
+$text-secondary: #5c5c60;
+$text-tertiary: #8e8e93;
+$text-quaternary: #b0b0b8;
+
+/* 背景色 */
+$bg-start: #f0f2f7;
+$bg-mid: #e8ecf3;
+$bg-end: #f5f3f0;
+$page-bg: #f5f5f7;
+
+/* 玻璃效果 */
+$glass-bg: rgba(255, 255, 255, 0.55);
+$glass-bg-strong: rgba(255, 255, 255, 0.72);
+$glass-bg-light: rgba(255, 255, 255, 0.38);
+$glass-bg-card: rgba(255, 255, 255, 0.6);
+$glass-border: rgba(255, 255, 255, 0.6);
+$glass-border-subtle: rgba(0, 0, 0, 0.08);
+
+/* 圆角 */
+$radius-sm: 10rpx;
+$radius-md: 14rpx;
+$radius-lg: 18rpx;
+$radius-xl: 22rpx;
+$radius-2xl: 28rpx;
+$radius-round: 50%;
+
+/* 阴影 */
+$glass-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.06), 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+$glass-shadow-sm: 0 4rpx 16rpx rgba(0, 0, 0, 0.04), 0 1rpx 4rpx rgba(0, 0, 0, 0.03);
+$glass-shadow-lg: 0 16rpx 48rpx rgba(0, 0, 0, 0.08), 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+
+/* 字体 */
+$font-stack: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+
+/* 动画 */
+$transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+$transition-smooth: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+
+/* 原 uni.scss 兼容变量 */
+$uni-color-primary: $primary;
+$uni-color-success: $success;
+$uni-color-warning: $warning;
+$uni-color-error: $red-text;
+
+$uni-text-color: $text-primary;
+$uni-text-color-inverse: #fff;
+$uni-text-color-grey: $text-tertiary;
+$uni-text-color-placeholder: $text-quaternary;
+$uni-text-color-disable: #c0c0c0;
+
+$uni-bg-color: #ffffff;
+$uni-bg-color-grey: $page-bg;
+$uni-bg-color-hover: rgba(0, 0, 0, 0.04);
+$uni-bg-color-mask: rgba(0, 0, 0, 0.4);
+
+$uni-border-color: rgba(0, 0, 0, 0.1);
+
+$uni-font-size-sm: 24rpx;
+$uni-font-size-base: 28rpx;
+$uni-font-size-lg: 32rpx;
+
+$uni-img-size-sm: 40rpx;
+$uni-img-size-base: 52rpx;
+$uni-img-size-lg: 80rpx;
+
+$uni-border-radius-sm: 4rpx;
+$uni-border-radius-base: 6rpx;
+$uni-border-radius-lg: 12rpx;
+$uni-border-radius-circle: 50%;
+
+$uni-spacing-row-sm: 10rpx;
+$uni-spacing-row-base: 20rpx;
+$uni-spacing-row-lg: 30rpx;
+
+$uni-spacing-col-sm: 8rpx;
+$uni-spacing-col-base: 16rpx;
+$uni-spacing-col-lg: 24rpx;
+
+$uni-opacity-disabled: 0.3;
+
+$uni-color-title: $text-primary;
+$uni-font-size-title: 40rpx;
+$uni-color-subtitle: $text-secondary;
+$uni-font-size-subtitle: 52rpx;
+$uni-color-paragraph: $text-secondary;
+$uni-font-size-paragraph: 30rpx;
